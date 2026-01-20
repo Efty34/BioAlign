@@ -1,6 +1,8 @@
 # BioAlign Viz - Bioinformatics Algorithm Visualizations
 
-A modular web application for visualizing various bioinformatics algorithms interactively.
+A web application for visualizing various bioinformatics algorithms interactively for the course CSE 4241.
+
+Live Demos: https://efty34.github.io/BioAlign/
 
 ## 🧬 Project Structure
 
