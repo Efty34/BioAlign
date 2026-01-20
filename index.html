@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioAlign Viz - Bioinformatics Algorithms</title>
+    <link rel="stylesheet" href="assets/css/common.css">
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            margin: 16px 0 0;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .algorithms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .algorithm-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .algorithm-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .algorithm-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: #3b82f6;
+        }
+
+        .algorithm-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .algorithm-card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .algorithm-card.disabled:hover {
+            transform: none;
+            border-color: transparent;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .card-description {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .tag.available {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .tag.coming-soon {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .algorithms-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hero">
+        <h1>🧬 BioAlign Viz</h1>
+        <p>Interactive Bioinformatics Algorithm Visualizations</p>
+    </div>
+
+    <div class="container">
+        <h2 style="font-size: 2rem; color: #0f172a; margin-bottom: 10px;">Available Algorithms</h2>
+        <p style="color: #64748b; margin-bottom: 30px;">
+            Explore and visualize fundamental bioinformatics algorithms for sequence alignment and analysis.
+        </p>
+
+        <div class="algorithms-grid">
+            <!-- Needleman-Wunsch -->
+            <div class="algorithm-card" onclick="navigateTo('algorithms/needleman-wunsch/index.html')">
+                <div class="card-header">
+                    <div class="card-icon">🧮</div>
+                    <h3 class="card-title">Needleman-Wunsch</h3>
+                </div>
+                <p class="card-description">
+                    Global sequence alignment algorithm using dynamic programming. Finds all optimal alignments between
+                    two sequences with customizable scoring parameters.
+                </p>
+                <div class="card-tags">
+                    <span class="tag available">✓ Available</span>
+                    <span class="tag">Global Alignment</span>
+                    <span class="tag">Dynamic Programming</span>
+                </div>
+            </div>
+
+            <!-- Smith-Waterman -->
+            <div class="algorithm-card" onclick="navigateTo('algorithms/smith-waterman/index.html')">
+                <div class="card-header">
+                    <div class="card-icon">🔍</div>
+                    <h3 class="card-title">Smith-Waterman</h3>
+                </div>
+                <p class="card-description">
+                    Local sequence alignment algorithm that identifies regions of similarity between sequences. Ideal
+                    for finding conserved motifs and domains.
+                </p>
+                <div class="card-tags">
+                    <span class="tag available">✓ Available</span>
+                    <span class="tag">Local Alignment</span>
+                    <span class="tag">Dynamic Programming</span>
+                </div>
+            </div>
+
+            <!-- BLAST -->
+            <div class="algorithm-card disabled">
+                <div class="card-header">
+                    <div class="card-icon">⚡</div>
+                    <h3 class="card-title">BLAST</h3>
+                </div>
+                <p class="card-description">
+                    Basic Local Alignment Search Tool - a heuristic algorithm for rapid sequence similarity searching.
+                    Essential for database searches and homology detection.
+                </p>
+                <div class="card-tags">
+                    <span class="tag coming-soon">⏳ Coming Soon</span>
+                    <span class="tag">Heuristic Search</span>
+                    <span class="tag">Database Search</span>
+                </div>
+            </div>
+
+            <!-- Multiple Sequence Alignment -->
+            <div class="algorithm-card disabled">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <h3 class="card-title">Multiple Sequence Alignment</h3>
+                </div>
+                <p class="card-description">
+                    Align three or more biological sequences simultaneously to identify conserved regions and
+                    evolutionary relationships.
+                </p>
+                <div class="card-tags">
+                    <span class="tag coming-soon">⏳ Coming Soon</span>
+                    <span class="tag">MSA</span>
+                    <span class="tag">Phylogenetics</span>
+                </div>
+            </div>
+
+            <!-- Suffix Trees -->
+            <div class="algorithm-card disabled">
+                <div class="card-header">
+                    <div class="card-icon">🌳</div>
+                    <h3 class="card-title">Suffix Trees</h3>
+                </div>
+                <p class="card-description">
+                    Efficient data structure for pattern matching and substring queries. Visualize the construction and
+                    search operations on biological sequences.
+                </p>
+                <div class="card-tags">
+                    <span class="tag coming-soon">⏳ Coming Soon</span>
+                    <span class="tag">Data Structure</span>
+                    <span class="tag">Pattern Matching</span>
+                </div>
+            </div>
+
+            <!-- Sequence Assembly -->
+            <div class="algorithm-card disabled">
+                <div class="card-header">
+                    <div class="card-icon">🧩</div>
+                    <h3 class="card-title">Sequence Assembly</h3>
+                </div>
+                <p class="card-description">
+                    Reconstruct longer sequences from short reads using overlap-layout-consensus or de Bruijn graph
+                    approaches.
+                </p>
+                <div class="card-tags">
+                    <span class="tag coming-soon">⏳ Coming Soon</span>
+                    <span class="tag">De Novo Assembly</span>
+                    <span class="tag">Graph Algorithms</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; Efty34 | Interactive Bioinformatics Education Tool</p>
+    </div>
+
+    <script>
+        function navigateTo(path) {
+            window.location.href = path;
+        }
+    </script>
+</body>
+
+</html>

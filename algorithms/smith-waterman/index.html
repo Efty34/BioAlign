@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smith-Waterman Local Alignment</title>
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <style>
+        body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin-top: 60px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Controls Section */
+        .controls {
+            padding: 24px;
+            background-color: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        input[type="text"] {
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            height: 46px;
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #047857, #059669);
+        }
+
+        /* Results Area */
+        .results-area {
+            padding: 24px;
+            display: none;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .score-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .score-badge {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .count-badge {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Multiple Alignments Container */
+        .alignments-container {
+            background: #1e293b;
+            border-radius: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Scrollbar styling */
+        .alignments-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .alignments-container::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        .alignments-container::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        .alignment-item {
+            padding: 20px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .alignment-item:last-child {
+            border-bottom: none;
+        }
+
+        .alignment-label {
+            color: #64748b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .alignment-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            letter-spacing: 0.2em;
+            color: white;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+
+        .alignment-symbols {
+            color: #94a3b8;
+            font-weight: bold;
+            min-height: 1.2em;
+        }
+
+        .alignment-coords {
+            color: #10b981;
+            font-size: 0.85rem;
+        }
+
+        /* Matrix Visualization */
+        .matrix-wrapper {
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 10px;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 2px;
+            margin: 0 auto;
+        }
+
+        th,
+        td {
+            width: 40px;
+            height: 40px;
+            text-align: center;
+            vertical-align: middle;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            position: relative;
+            cursor: default;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #10b981;
+            font-weight: 800;
+        }
+
+        td {
+            background-color: #fff;
+            border: 1px solid #e2e8f0;
+            color: var(--text-muted);
+        }
+
+        /* The Optimal Path Highlight */
+        td.path-cell {
+            background-color: #d1fae5;
+            color: #059669;
+            font-weight: 700;
+            border: 2px solid #10b981;
+        }
+
+        /* Maximum score cells */
+        td.max-score {
+            background-color: #fef3c7 !important;
+            border-color: #f59e0b !important;
+            font-weight: 900;
+        }
+
+        /* Start points (where traceback begins) */
+        td.path-start {
+            background-color: #fee2e2 !important;
+            border-color: #dc2626 !important;
+        }
+
+        /* End points (where traceback ends at 0) */
+        td.path-end {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+        }
+
+        .info-banner {
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #065f46;
+            font-size: 0.9rem;
+        }
+
+        .info-banner strong {
+            color: #047857;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                grid-template-columns: 1fr;
+            }
+
+            td,
+            th {
+                width: 30px;
+                height: 30px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../../index.html" class="back-button">← Back to Home</a>
+
+    <div class="container">
+        <header>
+            <h1>Smith-Waterman Algorithm</h1>
+            <p>Interactive Local Sequence Alignment Visualization</p>
+        </header>
+
+        <div class="controls">
+            <div class="input-group">
+                <label for="seq1">Sequence 1</label>
+                <input type="text" id="seq1" value="TGTTACGG" placeholder="e.g. TGTTACGG">
+            </div>
+            <div class="input-group">
+                <label for="seq2">Sequence 2</label>
+                <input type="text" id="seq2" value="GGTTGACTA" placeholder="e.g. GGTTGACTA">
+            </div>
+            <div class="input-group">
+                <label for="match">Match Score</label>
+                <input type="number" id="match" value="3">
+            </div>
+            <div class="input-group">
+                <label for="mismatch">Mismatch Penalty</label>
+                <input type="number" id="mismatch" value="-3">
+            </div>
+            <div class="input-group">
+                <label for="gap">Gap Penalty</label>
+                <input type="number" id="gap" value="-2">
+            </div>
+            <button class="btn-primary" onclick="calculateAlignment()">Find Local Alignments</button>
+        </div>
+
+        <div class="results-area" id="results">
+
+            <div class="info-banner">
+                <strong>Local Alignment:</strong> Smith-Waterman finds the best matching subsequences, not the entire
+                sequences.
+                Cells in <span style="color: #f59e0b; font-weight: bold;">gold</span> show maximum scores where
+                traceback starts.
+                Traceback ends at cells with score 0.
+            </div>
+
+            <div class="score-info">
+                <div class="score-badge">Max Score: <span id="finalScore">0</span></div>
+                <div class="count-badge" id="alignmentCount">Found 0 local alignments</div>
+            </div>
+
+            <div class="alignments-container" id="alignmentsList">
+                <!-- Alignments inserted here -->
+            </div>
+
+            <h3 style="margin-left: 10px; color: var(--text-main);">DP Matrix with Local Alignment Paths</h3>
+            <p style="margin-left: 10px; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+                Cells highlighted in <span style="color: #10b981; font-weight: bold;">green</span> are part of optimal
+                local alignment paths.
+            </p>
+
+            <div class="matrix-wrapper" id="matrixContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        function calculateAlignment() {
+            // 1. Inputs
+            const seq1 = document.getElementById('seq1').value.toUpperCase().trim();
+            const seq2 = document.getElementById('seq2').value.toUpperCase().trim();
+            const matchScore = parseInt(document.getElementById('match').value) || 3;
+            const mismatchScore = parseInt(document.getElementById('mismatch').value) || -3;
+            const gapScore = parseInt(document.getElementById('gap').value) || -2;
+
+            if (!seq1 || !seq2) {
+                alert("Please enter both sequences.");
+                return;
+            }
+
+            const n = seq1.length;
+            const m = seq2.length;
+
+            // 2. Initialization
+            // Smith-Waterman: initialize all to 0 (no negative scores)
+            let score = Array(m + 1).fill(null).map(() => Array(n + 1).fill(0));
+            let pointers = Array(m + 1).fill(null).map(() => Array(n + 1).fill(null).map(() => []));
+
+            // No gap penalties in first row/column for local alignment - they stay 0
+
+            // 3. Fill Matrix (Smith-Waterman: max with 0)
+            let maxScore = 0;
+            let maxPositions = [];
+
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const isMatch = (seq1[j - 1] === seq2[i - 1]);
+                    const diagVal = score[i - 1][j - 1] + (isMatch ? matchScore : mismatchScore);
+                    const upVal = score[i - 1][j] + gapScore;
+                    const leftVal = score[i][j - 1] + gapScore;
+
+                    // Smith-Waterman: score cannot be negative
+                    const maxVal = Math.max(0, diagVal, upVal, leftVal);
+                    score[i][j] = maxVal;
+
+                    // Track maximum score positions
+                    if (maxVal > maxScore) {
+                        maxScore = maxVal;
+                        maxPositions = [{ i, j }];
+                    } else if (maxVal === maxScore && maxVal > 0) {
+                        maxPositions.push({ i, j });
+                    }
+
+                    // Collect ALL directions that result in maxVal (if maxVal > 0)
+                    if (maxVal > 0) {
+                        if (diagVal === maxVal) pointers[i][j].push('diag');
+                        if (upVal === maxVal) pointers[i][j].push('up');
+                        if (leftVal === maxVal) pointers[i][j].push('left');
+                    }
+                }
+            }
+
+            // 4. Traceback from ALL maximum positions
+            const allAlignments = [];
+            const visitedCells = new Set();
+            const maxScoreCells = new Set();
+
+            // Mark maximum score positions
+            maxPositions.forEach(pos => {
+                maxScoreCells.add(`${pos.i},${pos.j}`);
+            });
+
+            // Recursive backtracking function for Smith-Waterman
+            // Stops when reaching a cell with score 0
+            function backtrack(i, j, a1, a2, startI, startJ) {
+                visitedCells.add(`${i},${j}`);
+
+                // Stop at score 0 (local alignment endpoint)
+                if (score[i][j] === 0) {
+                    allAlignments.push({
+                        a1,
+                        a2,
+                        startI,
+                        startJ,
+                        endI: i,
+                        endJ: j
+                    });
+                    return;
+                }
+
+                if (allAlignments.length > 100) return; // Safety brake
+
+                const dirs = pointers[i][j];
+
+                for (const dir of dirs) {
+                    if (dir === 'diag') {
+                        backtrack(i - 1, j - 1, seq1[j - 1] + a1, seq2[i - 1] + a2, startI, startJ);
+                    } else if (dir === 'up') {
+                        backtrack(i - 1, j, "-" + a1, seq2[i - 1] + a2, startI, startJ);
+                    } else if (dir === 'left') {
+                        backtrack(i, j - 1, seq1[j - 1] + a1, "-" + a2, startI, startJ);
+                    }
+                }
+            }
+
+            // Start recursion from each maximum position
+            maxPositions.forEach(pos => {
+                backtrack(pos.i, pos.j, "", "", pos.i, pos.j);
+            });
+
+            // 5. Rendering
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('finalScore').innerText = maxScore;
+
+            const countText = allAlignments.length > 100
+                ? "Showing first 100 local alignments (limit reached)"
+                : `Found ${allAlignments.length} local alignment(s)`;
+            document.getElementById('alignmentCount').innerText = countText;
+
+            renderAlignments(allAlignments, seq1, seq2);
+            renderMatrix(seq1, seq2, score, visitedCells, maxScoreCells);
+        }
+
+        function renderAlignments(alignments, seq1, seq2) {
+            const container = document.getElementById('alignmentsList');
+            container.innerHTML = "";
+
+            alignments.forEach((al, index) => {
+                const item = document.createElement('div');
+                item.className = 'alignment-item';
+
+                // Generate symbol line
+                let sym = "";
+                for (let k = 0; k < al.a1.length; k++) {
+                    if (al.a1[k] === al.a2[k]) sym += "|";
+                    else if (al.a1[k] === '-' || al.a2[k] === '-') sym += " ";
+                    else sym += ".";
+                }
+
+                // Calculate actual positions in original sequences
+                const seq1Start = al.endJ;
+                const seq1End = al.startJ;
+                const seq2Start = al.endI;
+                const seq2End = al.startI;
+
+                item.innerHTML = `
+                <div class="alignment-label">
+                    <span>Local Alignment ${index + 1}</span>
+                    <span class="alignment-coords">Seq1[${seq1Start}:${seq1End}] × Seq2[${seq2Start}:${seq2End}]</span>
+                </div>
+                <div class="alignment-display">${al.a1}</div>
+                <div class="alignment-display alignment-symbols">${sym}</div>
+                <div class="alignment-display">${al.a2}</div>
+            `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderMatrix(seq1, seq2, scoreMatrix, visitedSet, maxScoreSet) {
+            const container = document.getElementById('matrixContainer');
+            container.innerHTML = "";
+            const table = document.createElement('table');
+
+            // Header
+            const trHead = document.createElement('tr');
+            trHead.appendChild(createCell('th', ''));
+            trHead.appendChild(createCell('th', '-'));
+            for (let char of seq1) trHead.appendChild(createCell('th', char));
+            table.appendChild(trHead);
+
+            // Body
+            for (let i = 0; i < scoreMatrix.length; i++) {
+                const tr = document.createElement('tr');
+                const rowLabel = (i === 0) ? '-' : seq2[i - 1];
+                tr.appendChild(createCell('th', rowLabel));
+
+                for (let j = 0; j < scoreMatrix[i].length; j++) {
+                    const td = createCell('td', scoreMatrix[i][j]);
+
+                    // Highlight logic
+                    const cellKey = `${i},${j}`;
+
+                    if (maxScoreSet.has(cellKey)) {
+                        td.classList.add('max-score');
+                        td.classList.add('path-start');
+                    } else if (visitedSet.has(cellKey)) {
+                        td.classList.add('path-cell');
+                        if (scoreMatrix[i][j] === 0 && (i > 0 || j > 0)) {
+                            td.classList.add('path-end');
+                        }
+                    }
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+            }
+            container.appendChild(table);
+        }
+
+        function createCell(type, text) {
+            const el = document.createElement(type);
+            el.innerText = text;
+            return el;
+        }
+    </script>
+
+</body>
+
+</html>

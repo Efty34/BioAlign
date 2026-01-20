@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Needleman-Wunsch Global Alignment</title>
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <style>
+        body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin-top: 60px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Controls Section */
+        .controls {
+            padding: 24px;
+            background-color: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        input[type="text"] {
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            height: 46px;
+        }
+
+        /* Results Area */
+        .results-area {
+            padding: 24px;
+            display: none;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .score-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .score-badge {
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .count-badge {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Multiple Alignments Container */
+        .alignments-container {
+            background: #1e293b;
+            border-radius: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Scrollbar styling */
+        .alignments-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .alignments-container::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        .alignments-container::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        .alignment-item {
+            padding: 20px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .alignment-item:last-child {
+            border-bottom: none;
+        }
+
+        .alignment-label {
+            color: #64748b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .alignment-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            letter-spacing: 0.2em;
+            color: white;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+
+        .alignment-symbols {
+            color: #94a3b8;
+            font-weight: bold;
+            min-height: 1.2em;
+        }
+
+        /* Matrix Visualization */
+        .matrix-wrapper {
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 10px;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 2px;
+            margin: 0 auto;
+        }
+
+        th,
+        td {
+            width: 40px;
+            height: 40px;
+            text-align: center;
+            vertical-align: middle;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            position: relative;
+            cursor: default;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        td {
+            background-color: #fff;
+            border: 1px solid #e2e8f0;
+            color: var(--text-muted);
+        }
+
+        /* The Optimal Path Highlight */
+        td.path-cell {
+            background-color: var(--path-bg);
+            color: var(--path-border);
+            font-weight: 700;
+            border: 2px solid var(--path-border);
+        }
+
+        /* Start and End points */
+        td.path-start {
+            background-color: #dcfce7 !important;
+            /* light green */
+            border-color: #16a34a !important;
+        }
+
+        td.path-end {
+            background-color: #fee2e2 !important;
+            /* light red */
+            border-color: #dc2626 !important;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                grid-template-columns: 1fr;
+            }
+
+            td,
+            th {
+                width: 30px;
+                height: 30px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../../index.html" class="back-button">← Back to Home</a>
+
+    <div class="container">
+        <header>
+            <h1>Needleman-Wunsch Algorithm</h1>
+            <p>Interactive Global Sequence Alignment Visualization</p>
+        </header>
+
+        <div class="controls">
+            <div class="input-group">
+                <label for="seq1">Sequence 1</label>
+                <input type="text" id="seq1" value="GCATGCU" placeholder="e.g. GCAT">
+            </div>
+            <div class="input-group">
+                <label for="seq2">Sequence 2</label>
+                <input type="text" id="seq2" value="GATTACA" placeholder="e.g. GATT">
+            </div>
+            <div class="input-group">
+                <label for="match">Match Score</label>
+                <input type="number" id="match" value="1">
+            </div>
+            <div class="input-group">
+                <label for="mismatch">Mismatch Penalty</label>
+                <input type="number" id="mismatch" value="-1">
+            </div>
+            <div class="input-group">
+                <label for="gap">Gap Penalty</label>
+                <input type="number" id="gap" value="-2">
+            </div>
+            <button class="btn-primary" onclick="calculateAlignment()">Generate All Alignments</button>
+        </div>
+
+        <div class="results-area" id="results">
+
+            <div class="score-info">
+                <div class="score-badge">Score: <span id="finalScore">0</span></div>
+                <div class="count-badge" id="alignmentCount">Found 0 optimal alignments</div>
+            </div>
+
+            <div class="alignments-container" id="alignmentsList">
+                <!-- Alignments inserted here -->
+            </div>
+
+            <h3 style="margin-left: 10px; color: var(--text-main);">DP Matrix (Union of Paths)</h3>
+            <p style="margin-left: 10px; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+                Cells highlighted in <span style="color: var(--path-border); font-weight: bold;">blue</span> are part of
+                <strong>at least one</strong> optimal alignment path.
+            </p>
+
+            <div class="matrix-wrapper" id="matrixContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        function calculateAlignment() {
+            // 1. Inputs
+            const seq1 = document.getElementById('seq1').value.toUpperCase().trim();
+            const seq2 = document.getElementById('seq2').value.toUpperCase().trim();
+            const matchScore = parseInt(document.getElementById('match').value) || 1;
+            const mismatchScore = parseInt(document.getElementById('mismatch').value) || -1;
+            const gapScore = parseInt(document.getElementById('gap').value) || -2;
+
+            if (!seq1 || !seq2) {
+                alert("Please enter both sequences.");
+                return;
+            }
+
+            const n = seq1.length;
+            const m = seq2.length;
+
+            // 2. Initialization
+            // score[i][j] stores the numerical score
+            let score = Array(m + 1).fill(null).map(() => Array(n + 1).fill(0));
+            // pointers[i][j] stores an ARRAY of directions ['diag', 'up', 'left']
+            let pointers = Array(m + 1).fill(null).map(() => Array(n + 1).fill(null).map(() => []));
+
+            // Base cases
+            for (let i = 1; i <= m; i++) {
+                score[i][0] = i * gapScore;
+                pointers[i][0] = ['up'];
+            }
+            for (let j = 1; j <= n; j++) {
+                score[0][j] = j * gapScore;
+                pointers[0][j] = ['left'];
+            }
+
+            // 3. Fill Matrix
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const isMatch = (seq1[j - 1] === seq2[i - 1]);
+                    const diagVal = score[i - 1][j - 1] + (isMatch ? matchScore : mismatchScore);
+                    const upVal = score[i - 1][j] + gapScore;
+                    const leftVal = score[i][j - 1] + gapScore;
+
+                    const maxVal = Math.max(diagVal, upVal, leftVal);
+                    score[i][j] = maxVal;
+
+                    // Collect ALL directions that result in maxVal
+                    if (diagVal === maxVal) pointers[i][j].push('diag');
+                    if (upVal === maxVal) pointers[i][j].push('up');
+                    if (leftVal === maxVal) pointers[i][j].push('left');
+                }
+            }
+
+            // 4. Traceback All Paths
+            const allAlignments = [];
+            const visitedCells = new Set(); // For matrix highlighting
+
+            // Recursive function to find all paths
+            // We limit to 100 to prevent browser crash on massive branching
+            function backtrack(i, j, a1, a2) {
+                visitedCells.add(`${i},${j}`);
+
+                if (i === 0 && j === 0) {
+                    allAlignments.push({ a1, a2 });
+                    return;
+                }
+
+                if (allAlignments.length > 100) return; // Safety brake
+
+                const dirs = pointers[i][j];
+
+                for (const dir of dirs) {
+                    if (dir === 'diag') {
+                        backtrack(i - 1, j - 1, seq1[j - 1] + a1, seq2[i - 1] + a2);
+                    } else if (dir === 'up') {
+                        backtrack(i - 1, j, "-" + a1, seq2[i - 1] + a2);
+                    } else if (dir === 'left') {
+                        backtrack(i, j - 1, seq1[j - 1] + a1, "-" + a2);
+                    }
+                }
+            }
+
+            // Start recursion
+            backtrack(m, n, "", "");
+
+            // 5. Rendering
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('finalScore').innerText = score[m][n];
+
+            const countText = allAlignments.length > 100
+                ? "Showing first 100 optimal alignments (limit reached)"
+                : `Found ${allAlignments.length} optimal alignment(s)`;
+            document.getElementById('alignmentCount').innerText = countText;
+
+            renderAlignments(allAlignments);
+            renderMatrix(seq1, seq2, score, visitedCells);
+        }
+
+        function renderAlignments(alignments) {
+            const container = document.getElementById('alignmentsList');
+            container.innerHTML = "";
+
+            alignments.forEach((al, index) => {
+                const item = document.createElement('div');
+                item.className = 'alignment-item';
+
+                // Generate symbol line
+                let sym = "";
+                for (let k = 0; k < al.a1.length; k++) {
+                    if (al.a1[k] === al.a2[k]) sym += "|";
+                    else if (al.a1[k] === '-' || al.a2[k] === '-') sym += " ";
+                    else sym += ".";
+                }
+
+                item.innerHTML = `
+                <div class="alignment-label">Option ${index + 1}</div>
+                <div class="alignment-display">${al.a1}</div>
+                <div class="alignment-display alignment-symbols">${sym}</div>
+                <div class="alignment-display">${al.a2}</div>
+            `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderMatrix(seq1, seq2, scoreMatrix, visitedSet) {
+            const container = document.getElementById('matrixContainer');
+            container.innerHTML = "";
+            const table = document.createElement('table');
+
+            // Header
+            const trHead = document.createElement('tr');
+            trHead.appendChild(createCell('th', ''));
+            trHead.appendChild(createCell('th', '-'));
+            for (let char of seq1) trHead.appendChild(createCell('th', char));
+            table.appendChild(trHead);
+
+            // Body
+            for (let i = 0; i < scoreMatrix.length; i++) {
+                const tr = document.createElement('tr');
+                const rowLabel = (i === 0) ? '-' : seq2[i - 1];
+                tr.appendChild(createCell('th', rowLabel));
+
+                for (let j = 0; j < scoreMatrix[i].length; j++) {
+                    const td = createCell('td', scoreMatrix[i][j]);
+
+                    // Highlight logic
+                    if (visitedSet.has(`${i},${j}`)) {
+                        td.classList.add('path-cell');
+                        if (i === 0 && j === 0) td.classList.add('path-start');
+                        if (i === scoreMatrix.length - 1 && j === scoreMatrix[0].length - 1) td.classList.add('path-end');
+                    }
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+            }
+            container.appendChild(table);
+        }
+
+        function createCell(type, text) {
+            const el = document.createElement(type);
+            el.innerText = text;
+            return el;
+        }
+    </script>
+
+</body>
+
+</html>
