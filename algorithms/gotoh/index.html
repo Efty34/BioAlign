@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gotoh's Algorithm - Affine Gap Penalty</title>
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <a href="../../index.html" class="back-button">← Back to Home</a>
+
+    <div class="container">
+        <header>
+            <h1>Gotoh's Algorithm</h1>
+            <p>Global Alignment with Affine Gap Penalty</p>
+        </header>
+
+        <div class="controls">
+            <div class="input-group">
+                <label for="seq1">Sequence 1 (Columns)</label>
+                <input type="text" id="seq1" value="ACACT" placeholder="e.g. ACACT">
+            </div>
+            <div class="input-group">
+                <label for="seq2">Sequence 2 (Rows)</label>
+                <input type="text" id="seq2" value="AAT" placeholder="e.g. AAT">
+            </div>
+            <div class="input-group">
+                <label for="match">Match Score</label>
+                <input type="number" id="match" value="1">
+            </div>
+            <div class="input-group">
+                <label for="mismatch">Mismatch Penalty</label>
+                <input type="number" id="mismatch" value="-1">
+            </div>
+            <div class="input-group">
+                <label for="gapOpen">Gap Open Penalty</label>
+                <input type="number" id="gapOpen" value="-3">
+            </div>
+            <div class="input-group">
+                <label for="gapExtend">Gap Extend Penalty</label>
+                <input type="number" id="gapExtend" value="-1">
+            </div>
+            <button class="btn-primary" onclick="calculateAlignment()">Generate Alignment</button>
+        </div>
+
+        <div class="results-area" id="results">
+
+            <div class="info-banner">
+                <strong>Affine Gap Penalty:</strong> Gap cost = Gap Open + (Gap Length - 1) × Gap Extend.
+                This more accurately models biological insertions/deletions where starting a gap is costlier than
+                extending it.
+                Gotoh's algorithm uses three matrices: M (match/mismatch), Ix (insertion in x), and Iy (insertion in y).
+            </div>
+
+            <div class="score-info">
+                <div class="score-badge">Score: <span id="finalScore">0</span></div>
+                <div class="count-badge" id="alignmentCount">Found 0 optimal alignments</div>
+            </div>
+
+            <div class="alignments-container" id="alignmentsList">
+                <!-- Alignments inserted here -->
+            </div>
+
+            <h3 style="margin-left: 10px; color: var(--text-main);">DP Matrices</h3>
+            <p style="margin-left: 10px; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+                View the three matrices used in Gotoh's algorithm. <strong>Sequence 1</strong> runs along the top
+                (columns),
+                <strong>Sequence 2</strong> runs along the left side (rows).
+                Cells highlighted in <span style="color: #a78bfa; font-weight: bold;">purple</span> are part of optimal
+                alignment paths.
+            </p>
+
+            <div class="matrix-tabs">
+                <div class="matrix-tab" onclick="switchMatrix('Combined')">All Matrices (Combined)</div>
+                <div class="matrix-tab active" onclick="switchMatrix('M')">Matrix M</div>
+                <div class="matrix-tab" onclick="switchMatrix('Ix')">Matrix Ix</div>
+                <div class="matrix-tab" onclick="switchMatrix('Iy')">Matrix Iy</div>
+            </div>
+
+            <div class="matrix-wrapper" id="matrixCombined"></div>
+            <div class="matrix-wrapper active" id="matrixM"></div>
+            <div class="matrix-wrapper" id="matrixIx"></div>
+            <div class="matrix-wrapper" id="matrixIy"></div>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+
+</body>
+
+</html>

@@ -27,10 +27,20 @@ Live Demos: https://efty34.github.io/BioAlign/
   - Multiple local alignment detection
   - Position coordinates for aligned subsequences
 
+### ✅ Gotoh's Algorithm (Ready)
+
+- **Type:** Global Sequence Alignment with Affine Gap Penalty
+- **Method:** Dynamic Programming (Three Matrices)
+- **Features:**
+  - Biologically accurate gap modeling (gap open + gap extend)
+  - Three matrix visualization (M, Ix, Iy)
+  - Customizable affine gap parameters
+  - Optimal alignment traceback
+  - Better modeling of insertion/deletion events
+
 ### ⏳ Coming Soon
 
 - **BLAST:** Heuristic database search
 - **Multiple Sequence Alignment:** MSA algorithms
 - **Suffix Trees:** Pattern matching structures
 - **Sequence Assembly:** De novo assembly methods
-
