@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLOSUM Matrix Calculator</title>
+    <link rel="stylesheet" href="../../assets/css/common.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <a href="../../index.html" class="back-button">← Back to Home</a>
+
+    <div class="container">
+        <header>
+            <h1>BLOSUM Matrix Calculator</h1>
+            <p>Calculate BLOSUM (BLOcks SUbstitution Matrix) with all intermediate matrices</p>
+        </header>
+
+        <div class="controls">
+            <div class="input-group">
+                <label for="sequences">Aligned Sequences (one per line)</label>
+                <textarea id="sequences" rows="8" placeholder="Enter aligned sequences, e.g.:
+ACDEF
+ACGEF
+ACDEL
+VCDEW">ACDEF
+ACGEF
+ACDEL
+VCDEW</textarea>
+            </div>
+            <button class="btn-primary" onclick="calculateBLOSUM()">Calculate BLOSUM Matrix</button>
+        </div>
+
+        <div class="results-area" id="results">
+            <!-- Results will be displayed here -->
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+</body>
+
+</html>

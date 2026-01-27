@@ -1,0 +1,255 @@
+/* BLOSUM Matrix Calculator Styles */
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+header h1 {
+  color: var(--primary-dark);
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+header p {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.controls {
+  background: var(--card-bg);
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+}
+
+.input-group {
+  margin-bottom: 20px;
+}
+
+.input-group label {
+  display: block;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.input-group input,
+.input-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: "Consolas", "Monaco", monospace;
+  transition: border-color 0.3s;
+}
+
+.input-group textarea {
+  resize: vertical;
+}
+
+.input-group input:focus,
+.input-group textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.input-group small {
+  display: block;
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+}
+
+.results-area {
+  margin-top: 30px;
+}
+
+.matrix-section {
+  background: var(--card-bg);
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+}
+
+.matrix-section h2 {
+  color: var(--primary-dark);
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-size: 1.8rem;
+}
+
+.matrix-section h3 {
+  color: var(--text-main);
+  margin-top: 20px;
+  margin-bottom: 12px;
+  font-size: 1.3rem;
+}
+
+.matrix-description {
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.matrix-container {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.matrix-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.matrix-table th,
+.matrix-table td {
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  text-align: center;
+  font-family: "Consolas", "Monaco", monospace;
+  min-width: 60px;
+}
+
+.matrix-table th {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  font-weight: 600;
+}
+
+.matrix-table td {
+  background: white;
+}
+
+.matrix-table td.diagonal {
+  background: #dbeafe;
+  font-weight: 600;
+}
+
+.matrix-table td.positive {
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 600;
+}
+
+.matrix-table td.negative {
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.info-box {
+  background: #f0f9ff;
+  border-left: 4px solid var(--primary);
+  padding: 16px;
+  margin: 20px 0;
+  border-radius: 4px;
+}
+
+.info-box p {
+  margin: 4px 0;
+  color: var(--text-main);
+}
+
+.info-box strong {
+  color: var(--primary-dark);
+}
+
+.cluster-info {
+  background: #fef3c7;
+  border-left: 4px solid #f59e0b;
+  padding: 16px;
+  margin: 20px 0;
+  border-radius: 4px;
+}
+
+.cluster-info h4 {
+  margin-top: 0;
+  color: #92400e;
+}
+
+.cluster-list {
+  margin: 10px 0;
+  font-family: "Consolas", "Monaco", monospace;
+}
+
+.sequence-display {
+  background: #f8fafc;
+  padding: 12px;
+  border-radius: 6px;
+  margin: 10px 0;
+  font-family: "Consolas", "Monaco", monospace;
+  border: 1px solid var(--border);
+}
+
+.back-button {
+  display: inline-block;
+  margin: 20px;
+  padding: 10px 20px;
+  background: var(--card-bg);
+  color: var(--primary);
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.back-button:hover {
+  background: var(--primary);
+  color: white;
+  transform: translateX(-5px);
+}
+
+.formula {
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 8px;
+  margin: 16px 0;
+  font-family: "Consolas", "Monaco", monospace;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.step-number {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  background: var(--primary);
+  color: white;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 32px;
+  font-weight: 600;
+  margin-right: 10px;
+}
